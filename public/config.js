@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewUrl = document.getElementById('preview-url');
     const copyBtn = document.getElementById('copy-btn');
 
-    const previewHeights = { card: 150, compact: 90, minimal: 40 };
+    const previewHeights = { card: 150, compact: 90, sleeve: 96, minimal: 40 };
     const state = { variant: 'card', theme: 'dark', color: '#1db954' };
 
     // The live widget hides itself when no music is playing. Anywhere we are

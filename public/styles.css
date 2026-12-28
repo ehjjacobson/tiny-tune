@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap');
 
 :root {
     --bg-color: #1a1a1a;
@@ -759,6 +760,186 @@ body.variant-compact .live-dot {
 
 body.variant-compact .track-info h3 {
     font-size: 0.95em;
+}
+
+/* Sleeve: the cover as a record sleeve, with the record itself half out of it
+   and turning while music plays. No card around it, so it sits directly on the
+   page — made for the footer of ericjacobson.se. Pointing at it pulls the
+   record further out; a new song puts it back and brings out the next. */
+.player-sleeve {
+    display: none;
+    align-items: center;
+    gap: 18px;
+    height: 96px;
+    padding: 0 12px 0 8px;
+    font-family: 'Geist', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: -0.01em;
+    color: var(--text-color);
+    box-sizing: border-box;
+}
+
+body.variant-sleeve .player-container {
+    display: none;
+}
+
+body.variant-sleeve .player-sleeve {
+    display: flex;
+}
+
+.sleeve {
+    position: relative;
+    flex: none;
+    width: 100px;
+    height: 72px;
+    transition: transform 0.5s cubic-bezier(.34, 1.7, .5, 1);
+}
+
+.sleeve__cover {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 72px;
+    border-radius: 12px;
+    background: var(--progress-bg) center / cover;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 4px 0 12px rgba(0, 0, 0, 0.35);
+}
+
+.sleeve__record {
+    position: absolute;
+    top: 3px;
+    left: 32px;
+    width: 66px;
+    height: 66px;
+    transition: left 0.6s cubic-bezier(.34, 1.5, .5, 1);
+}
+
+/* The disc turns inside the element that slides, so the two never fight over
+   one transform. The lighter wedges are what makes the turning visible. */
+.sleeve__record::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.2) 13%, transparent 18% 50%, transparent 58%, rgba(255, 255, 255, 0.2) 63%, transparent 68%),
+        repeating-radial-gradient(circle, #0c0c0c 0 1px, #1f1f1f 1.5px 2.5px);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    animation: spin 4s linear infinite;
+    content: "";
+}
+
+.sleeve__label {
+    position: absolute;
+    inset: 21px;
+    border-radius: 50%;
+    background: var(--accent-color) center / cover;
+    box-shadow: 0 0 0 2px #0c0c0c;
+    animation: spin 4s linear infinite;
+}
+
+.sleeve.is-changing .sleeve__record {
+    animation: record-change 0.9s cubic-bezier(.22, 1, .36, 1);
+}
+
+.sleeve__text {
+    display: grid;
+    min-width: 0;
+    font-size: 18px;
+    line-height: 1.32;
+}
+
+.sleeve__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+    font-size: 14px;
+    letter-spacing: 0;
+    color: var(--subtext-color);
+}
+
+.sleeve__title,
+.sleeve__artist {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sleeve__title {
+    transition: color 0.2s ease;
+}
+
+.sleeve__artist {
+    color: var(--subtext-color);
+}
+
+.sleeve__wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 12px;
+    color: var(--accent-color);
+}
+
+.sleeve__wave i {
+    width: 2px;
+    height: 12px;
+    border-radius: 2px;
+    background: currentColor;
+    animation: sleeve-wave 1.07s cubic-bezier(.45, .05, .55, .95) infinite;
+}
+
+.sleeve__wave i:nth-child(2) { animation-duration: 0.83s; animation-delay: -0.2s; }
+.sleeve__wave i:nth-child(3) { animation-duration: 1.19s; animation-delay: -0.5s; }
+.sleeve__wave i:nth-child(4) { animation-duration: 0.94s; animation-delay: -0.7s; }
+.sleeve__wave i:nth-child(5) { animation-duration: 1.31s; animation-delay: -0.3s; }
+
+body.light-theme .sleeve__cover {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 4px 0 12px rgba(0, 0, 0, 0.2);
+}
+
+@media (hover: hover) {
+    .player-link:hover .sleeve { transform: rotate(-3deg) scale(1.04); }
+    .player-link:hover .sleeve__record { left: 42px; }
+    body:not(.light-theme) .player-link:hover .sleeve__title { color: var(--accent-color); }
+}
+
+/* Not playing: the record goes back into its sleeve and the wave lies flat. */
+body:not(.state-playing) .sleeve__record {
+    left: 4px;
+}
+
+body:not(.state-playing) .sleeve__record::before,
+body:not(.state-playing) .sleeve__label {
+    animation-play-state: paused;
+}
+
+body:not(.state-playing) .sleeve__wave i {
+    animation: none;
+    transform: scaleY(0.2);
+}
+
+.player-link:focus-visible .player-sleeve {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+    border-radius: 16px;
+}
+
+@keyframes record-change {
+    0% { left: 32px; }
+    30% { left: 3px; }
+    45% { left: 3px; }
+}
+
+@keyframes sleeve-wave {
+    0%, 100% { transform: scaleY(0.28); }
+    50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .player-sleeve *,
+    .player-sleeve *::before {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 
 /* Minimal: a single line of text, no card, no artwork. Styled to sit

@@ -24,7 +24,7 @@
     const TICK_MS = 500;             // Redraw rate; cheap because it is derived.
     const STALE_AFTER_FAILURES = 3;  // Admit something is wrong after ~17s.
 
-    const VARIANTS = ['card', 'compact', 'minimal'];
+    const VARIANTS = ['card', 'compact', 'sleeve', 'minimal'];
     const STATES = ['loading', 'playing', 'paused', 'idle', 'error', 'reauth', 'unconfigured'];
 
     const el = {
@@ -37,6 +37,11 @@
         progressTime: document.getElementById('progress-time'),
         progressBar: document.getElementById('progress-bar'),
         trackDuration: document.getElementById('track-duration'),
+        sleeve: document.querySelector('.sleeve'),
+        sleeveCovers: document.querySelectorAll('.player-sleeve [data-cover]'),
+        sleeveLabel: document.getElementById('sleeve-label'),
+        sleeveTitle: document.getElementById('sleeve-title'),
+        sleeveArtist: document.getElementById('sleeve-artist'),
         minimalLabel: document.getElementById('minimal-label'),
         minimalTitle: document.getElementById('minimal-title'),
         minimalArtist: document.getElementById('minimal-artist'),
@@ -101,9 +106,26 @@
     function setCover(url) {
         // Quote the URL: an unquoted url() breaks on parentheses, whitespace or
         // quotes, which Spotify's CDN paths are not guaranteed to avoid.
-        el.cover.style.backgroundImage = url
+        const image = url
             ? `url("${String(url).replace(/["\\]/g, match => `\\${match}`)}")`
             : '';
+        el.cover.style.backgroundImage = image;
+        for (const cover of el.sleeveCovers) cover.style.backgroundImage = image;
+    }
+
+    // The sleeve variant puts the record back and pulls out the next one when
+    // the song changes. Compared by link and title, so a poll that reports the
+    // same song leaves it spinning.
+    let shownTrack = null;
+
+    function changeRecord(item) {
+        const track = item ? `${item.url || ''} ${item.title}` : null;
+        if (track === shownTrack) return;
+        shownTrack = track;
+        if (!track) return;
+        el.sleeve.classList.remove('is-changing');
+        void el.sleeve.offsetWidth;   // Restart the animation from its start.
+        el.sleeve.classList.add('is-changing');
     }
 
     function setMinimalText(title, subtitle) {
@@ -205,13 +227,17 @@
         el.title.textContent = title;
         el.artist.textContent = subtitle;
         setMinimalText(title, subtitle);
+        el.sleeveTitle.textContent = title;
+        el.sleeveArtist.textContent = subtitle;
         setCover(item && item.albumCover);
+        changeRecord(item);
 
         const href = item && item.url;
         el.link.href = href || '#';
         const status = statusLabel();
         if (el.liveText) el.liveText.textContent = status;
         if (el.minimalLabel) el.minimalLabel.textContent = status;
+        if (el.sleeveLabel) el.sleeveLabel.textContent = status;
 
         renderProgress();
         notifyEmbedder();

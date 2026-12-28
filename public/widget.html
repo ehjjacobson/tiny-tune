@@ -36,6 +36,22 @@
                 </div>
             </div>
 
+            <!-- Record sliding out of its sleeve (shown only for ?variant=sleeve) -->
+            <div class="player-sleeve">
+                <div class="sleeve" aria-hidden="true">
+                    <div class="sleeve__record"><span class="sleeve__label" data-cover></span></div>
+                    <div class="sleeve__cover" data-cover></div>
+                </div>
+                <div class="sleeve__text">
+                    <span class="sleeve__status">
+                        <span class="sleeve__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                        <span id="sleeve-label">Currently listening to</span>
+                    </span>
+                    <span id="sleeve-title" class="sleeve__title">Track Title</span>
+                    <span id="sleeve-artist" class="sleeve__artist">Artist Name</span>
+                </div>
+            </div>
+
             <!-- Minimal one-line layout (shown only for ?variant=minimal) -->
             <div class="player-minimal">
                 <span class="minimal-dot"></span>
